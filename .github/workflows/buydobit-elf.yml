@@ -1,0 +1,51 @@
+name: Build BuydoBit PS5 Installer ELF
+
+on:
+  workflow_dispatch:
+    inputs:
+      custom_version:
+        description: 'Version suffix shown in the build (e.g. buydobit)'
+        required: true
+        default: 'buydobit'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-elf:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TYPE: dev
+      CUSTOM_VERSION: ${{ inputs.custom_version }}
+    steps:
+      - name: Checkout source and submodules
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Verify required submodules
+        shell: bash
+        run: |
+          test -f third_party/ps5-webkit-remote-loader/installer/common/common.mk
+          test -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk
+          test -d third_party/ps5-elfldr
+          test -d third_party/ps5-unified-autoloader
+
+      - name: Build PS5 SDK Docker image
+        run: |
+          docker build \
+            -t ps5-webkit-autoloader-sdk \
+            -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk \
+            third_party/ps5-webkit-remote-loader
+
+      - name: Compile installer ELF
+        run: |
+          docker run --rm \
+            -u "$(id -u):$(id -g)" \
+            -e BUILD_TYPE="$BUILD_TYPE" \
+            -e CUSTOM_VERSION="$CUSTOM_VERSION" \
+            -v "$PWD:/src" -w /src \
+            ps5-webkit-autoloader-sdk make clean all
+          VERSION="$(CUSTOM_VERSION="$CUSTOM_VERSION" BUILD_TYPE="$BUILD_TYPE" python3 tools/gen_version.py --print)"
