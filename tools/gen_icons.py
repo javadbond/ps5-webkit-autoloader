@@ -67,12 +67,17 @@ def build_wrapper_svg(master_src):
 
 
 def rsvg_render(svg_path, size):
-    """Render the SVG to PNG bytes at the given size via rsvg-convert."""
-    return subprocess.run(
-        ["rsvg-convert", "-w", str(size), "-h", str(size), svg_path],
-        check=True,
-        capture_output=True,
-    ).stdout
+    """Render SVG to PNG and show detailed errors."""
+    try:
+        result = subprocess.run(
+            ["rsvg-convert", "-w", str(size), "-h", str(size), svg_path],
+            check=True,
+            capture_output=True,
+        )
+        return result.stdout
+    except subprocess.CalledProcessError as e:
+        error = e.stderr.decode("utf-8", errors="replace")
+        sys.exit("SVG RENDER ERROR:\n" + error)
 
 
 def ql_render(svg_path, size):
