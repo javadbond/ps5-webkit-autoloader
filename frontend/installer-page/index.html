@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
+  <title>BuydoBit AutoLoader · PS5 Setup</title>
   <style>
     * {
       margin: 0;
@@ -275,14 +275,74 @@
       }
       #cacheCorruptOverlay .card { margin: 1rem; }
     }
+    /* BuydoBit custom installer skin */
+    body {
+      position: relative;
+      background: #070b16;
+      background: -webkit-linear-gradient(135deg, #111c39 0%, #080d1b 50%, #050812 100%);
+      color: #e8edff;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      left: 50%; top: 42%;
+      width: 760px; height: 520px;
+      margin-left: -380px; margin-top: -260px;
+      background: radial-gradient(ellipse, rgba(56, 88, 230, 0.12) 0%, rgba(56, 88, 230, 0) 68%);
+      pointer-events: none;
+    }
+    main {
+      position: relative;
+      z-index: 1;
+      width: 90%;
+      max-width: 680px;
+      padding: 2.6rem 2.8rem;
+      background: rgba(7, 12, 27, 0.78);
+      border: 1px solid rgba(104, 130, 255, 0.26);
+      border-radius: 22px;
+      -webkit-box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42), 0 0 52px rgba(48, 78, 206, 0.08);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42), 0 0 52px rgba(48, 78, 206, 0.08);
+    }
+    .logo {
+      width: 310px;
+      max-width: 78%;
+      height: auto;
+      max-height: 92px;
+      object-fit: contain;
+      margin-bottom: 1.45rem;
+      -webkit-filter: drop-shadow(0 8px 24px rgba(53, 91, 255, 0.15));
+      filter: drop-shadow(0 8px 24px rgba(53, 91, 255, 0.15));
+    }
+    h1 { color: #f1f4ff; font-size: 2.05rem; font-weight: 650; letter-spacing: 0.005em; margin-bottom: 0.45rem; }
+    .brand-caption { color: #8097de; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; margin-bottom: 0.45rem; }
+    .brand-fa { color: #aebce7; font-family: Tahoma, Arial, sans-serif; font-size: 0.82rem; direction: rtl; margin-bottom: 1.4rem; line-height: 1.7; }
+    .contact-line { color: #c8d5fb; direction: ltr; font-size: 0.78rem; letter-spacing: 0.03em; margin-top: 0.45rem; }
+    #status { color: #9db4ff; font-size: 1.25rem; }
+    #detail { color: #a5b1ca; font-size: 1.02rem; }
+    #progress { height: 13px; background: rgba(24, 36, 68, 0.95); border: 1px solid rgba(101, 128, 255, 0.24); border-radius: 999px; }
+    #progressBar { background: #4169ff; background: -webkit-linear-gradient(90deg, #2949e8 0%, #527dff 60%, #b9d7ff 100%); }
+    #percent { font-size: 0.66rem; }
+    #logContainer { background: rgba(2, 5, 13, 0.85); border: 1px solid rgba(100, 125, 219, 0.23); border-radius: 10px; }
+    #footer { color: #687694; font-size: 0.66rem; letter-spacing: 0.035em; }
+    #cacheCorruptOverlay .card { background: #101a32; border: 1px solid rgba(105, 131, 255, 0.30); box-shadow: 0 18px 55px rgba(0,0,0,.45); }
+    #cacheCorruptOverlay .btn.primary { background: #3559ed; background: -webkit-linear-gradient(90deg, #2949e8 0%, #527dff 100%); }
+    @media (max-width: 560px) {
+      main { width: 94%; padding: 2rem 1rem; border-radius: 16px; }
+      h1 { font-size: 1.65rem; }
+      .brand-caption { font-size: 0.62rem; }
+      .brand-fa { font-size: 0.72rem; }
+      .contact-line { font-size: 0.68rem; }
+    }
   </style>
 
 </head>
 
 <body>
   <main>
-    <img class="logo" src="/logo.svg" alt="WebKit Autoloader" />
-    <h1>WebKit Autoloader Installer</h1>
+    <img class="logo" src="/logo.svg" alt="BuydoBit" />
+    <h1>BuydoBit AutoLoader</h1>
+    <div class="brand-caption">REPAIR  ·  SELL  ·  SERVICES</div>
+    <div class="brand-fa" lang="fa" dir="rtl">تعمیرات تخصصی کنسول | فروش لوازم جانبی و خدمات گیمینگ</div>
     <p id="status">Caching content...</p>
     <p id="detail">Please wait a moment. Do not close this page yet!</p>
 
@@ -294,7 +354,7 @@
 
   </main>
 
-  <footer id="footer">WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])<br />This project is free and open source: github.com/itsPLK/ps5-webkit-autoloader</footer>
+  <footer id="footer">تلفن: 031-32216300  ·  www.BuydoBit.com<br />BUYDOBIT AUTOLOADER  ·  PS5 SETUP<br />Based on the open-source PS5 WebKit Autoloader project by PLK</footer>
 
   <div id="cacheCorruptOverlay" role="dialog" aria-modal="true" aria-labelledby="repairTitle" aria-describedby="repairMessage" hidden>
     <div class="card">
@@ -421,7 +481,7 @@
         status.textContent = 'Installed successfully';
         status.className = 'success';
         progress.className = 'success';
-        detail.textContent = 'Reboot, then open WebKit Autoloader from the homescreen. You can close this page.';
+        detail.textContent = 'Installation complete. Reboot, then open BuydoBit AutoLoader from the homescreen.';
       })
       .catch(function (error) { fail(error.message); });
   }

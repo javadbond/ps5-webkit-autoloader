@@ -1,3 +1,4 @@
+/* BuydoBit premium PS5 Autoloader theme. Runtime and log classes are unchanged. */
 * {
   margin: 0;
   padding: 0;
@@ -5,40 +6,23 @@
   box-sizing: border-box;
 }
 
-html,
-body {
-  height: 100%;
-}
+html, body { height: 100%; }
 
 body {
   font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background: #0f172a;
-  background: -webkit-linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
-  color: #e2e8f0;
+  background: #070b16;
+  background: -webkit-linear-gradient(135deg, #101a34 0%, #080d1b 48%, #050812 100%);
+  background: linear-gradient(135deg, #101a34 0%, #080d1b 48%, #050812 100%);
+  color: #e5ebff;
   min-height: 100%;
   overflow: hidden;
 }
 
-#footer {
-  position: fixed;
-  bottom: 12px;
-  left: 50%;
-  -webkit-transform: translateX(-50%);
-  transform: translateX(-50%);
-  font-size: 0.75rem;
-  color: #4b5563;
-  line-height: 1.5;
-  text-align: center;
-  z-index: 20;
-}
-
-
-
-/* Loader UI: centered */
 #loader {
   position: relative;
   z-index: 10;
   height: 100%;
+  width: 100%;
   display: -webkit-box;
   display: -webkit-flex;
   display: flex;
@@ -52,62 +36,112 @@ body {
   -webkit-box-pack: center;
   -webkit-justify-content: center;
   justify-content: center;
-  background: #0f172a;
-  background: -webkit-linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  background: transparent;
+  padding: 0 0 62px;
 }
 
+#brandHeader {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  width: 340px;
+  height: 118px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#brandHeader img {
+  display: block;
+  width: 100%;
+  height: 68px;
+  object-fit: contain;
+  -webkit-filter: drop-shadow(0 7px 22px rgba(53, 91, 255, 0.16));
+  filter: drop-shadow(0 7px 22px rgba(53, 91, 255, 0.16));
+}
+
+#brandCaption {
+  margin-top: -3px;
+  color: #8097de;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.20em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+#brandPersian {
+  margin-top: 5px;
+  color: #aebce7;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: center;
+  direction: rtl;
+}
 
 #logWrapper {
   width: 82%;
-  height: 72%;
+  height: 68%;
   max-width: 1220px;
-  background: #05070d;
-  border: 1px solid #1e3a5f;
-  border-radius: 10px;
+  background: rgba(4, 8, 19, 0.76);
+  border: 1px solid rgba(91, 119, 255, 0.28);
+  border-radius: 17px;
   overflow-y: auto;
   font-family: "SFMono-Regular", Menlo, Monaco, "Cascadia Mono", monospace;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  padding: 1rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.62;
+  padding: 1.15rem 1.35rem;
+  -webkit-box-shadow: 0 22px 70px rgba(0, 0, 0, 0.42), 0 0 46px rgba(42, 76, 210, 0.07);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.42), 0 0 46px rgba(42, 76, 210, 0.07);
 }
 
 #console {
-  color: #94a3b8;
+  width: 100%;
+  height: auto;
+  color: #9eacc8;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  white-space: normal;
   overflow-wrap: break-word;
   word-break: break-word;
 }
 
-#console .log-line {
-  white-space: pre-wrap;
-  margin-bottom: 0.25rem;
-}
-
-#console .log-info, #console .log-setup, #console .log-star, #console .log-log, #console .log-cyan {
-  color: #94a3b8;
-}
-
-#console .log-success, #console .log-plus {
-  color: #7df966;
-}
-
-#console .log-warn {
-  color: #fbbf24;
-}
-
-#console .log-error, #console .log-minus {
-  color: #f87171;
-}
+#console .log-line { white-space: pre-wrap; margin-bottom: 0.25rem; }
+#console .log-info, #console .log-setup, #console .log-star, #console .log-log, #console .log-cyan { color: #a9b7d4; }
+#console .log-success, #console .log-plus { color: #8de6bb; }
+#console .log-warn { color: #f1c77b; }
+#console .log-error, #console .log-minus { color: #ff8e9b; }
 
 #progressContainer {
   position: relative;
   width: 82%;
   max-width: 1220px;
-  height: 3rem;
-  margin-top: 1.75rem;
-  background: #1b2436;
-  border: 1px solid #2c3e5a;
-  border-radius: 10px;
+  height: 2.55rem;
+  margin-top: 1.3rem;
+  background: rgba(19, 29, 55, 0.94);
+  border: 1px solid rgba(103, 131, 255, 0.28);
+  border-radius: 999px;
   overflow: hidden;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 #progressBar {
@@ -116,8 +150,9 @@ body {
   left: 0;
   height: 100%;
   width: 0%;
-  background: #38bdf8;
-  background: -webkit-linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
+  background: #4169ff;
+  background: -webkit-linear-gradient(90deg, #2949e8 0%, #527dff 60%, #b9d7ff 100%);
+  background: linear-gradient(90deg, #2949e8 0%, #527dff 60%, #b9d7ff 100%);
   -webkit-transition: width 0.5s ease-in-out;
   transition: width 0.5s ease-in-out;
 }
@@ -137,97 +172,102 @@ body {
   -webkit-box-pack: center;
   -webkit-justify-content: center;
   justify-content: center;
-  color: #fff;
-  font-size: 1rem;
+  color: #f5f7ff;
+  font-size: 0.9rem;
   font-weight: 600;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.015em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
   z-index: 1;
   pointer-events: none;
 }
 
-/* Reuse the standalone runner's console inside the original log panel. */
-#console {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  padding: 0;
-  background: transparent;
-  font: inherit;
-  white-space: normal;
+#footer {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  width: 92%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  color: #64728f;
+  line-height: 1.65;
+  text-align: center;
+  z-index: 20;
 }
-#logWrapper, #progressContainer { -webkit-flex-shrink: 0; flex-shrink: 0; }
-#progressContainer[data-state="error"] #progressBar { background: #b91c1c; }
-#progressContainer[data-state="done"] #progressBar { background: #15803d; }
-#footer { width: 92%; }
-#footer a { color: inherit; text-decoration: none; }
-@media (max-width: 600px) {
-  #logWrapper, #progressContainer { width: 92%; }
-  #logWrapper { height: 65%; font-size: 0.85rem; padding: 0.75rem; }
-  #progressContainer { margin-top: 1rem; }
-  #progressLabel { font-size: 0.85rem; padding: 0 0.5rem; text-align: center; }
-  #footer { font-size: 0.65rem; }
-}
+#footer a { color: #8ea6e9; text-decoration: none; }
+#footer .buildInfo { letter-spacing: 0.17em; font-weight: 700; color: #91a7f6; }
+#footer .businessInfo { color: #aebbd8; font-family: Tahoma, Arial, sans-serif; font-size: 0.64rem; line-height: 1.55; direction: rtl; }
+#footer .contactInfo { margin-top: 2px; color: #d0dcff; font-size: 0.67rem; letter-spacing: 0.035em; direction: ltr; }
+#footer .sourceInfo { margin-top: 2px; font-size: 0.53rem; opacity: 0.82; }
 
-/* Optional grouped payload log section */
-.luak1t-box {
-  background: #05102a;
-  border: 1px solid #1c3d73;
-  border-left: 3px solid #0055ff;
-  border-radius: 6px;
-  margin: 10px 0;
-  padding: 8px 12px 10px 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-}
-.luak1t-header {
-  display: flex;
-  justify-content: flex-start;
-  text-align: left;
-  margin-bottom: 6px;
-  user-select: none;
-}
-.luak1t-badge {
-  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.6px;
-  line-height: 1.2;
-  background: #000080;
-  padding: 2px 7px;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-}
-.luak1t-content {
-  width: 100%;
-}
-.luak1t-box .log-star,
-.luak1t-box .log-info,
-.luak1t-box .log-cyan,
-.luak1t-box .log-log {
-  color: #e6edf3;
-}
-
-/* Minimal HUD */
 #hud {
   position: fixed;
-  top: 14px;
+  top: 16px;
   right: 18px;
-  background: rgba(13, 17, 23, 0.88);
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  padding: 6px 12px;
+  background: rgba(10, 17, 34, 0.88);
+  border: 1px solid rgba(102, 128, 231, 0.25);
+  border-radius: 999px;
+  padding: 7px 13px;
   z-index: 1000;
-  font-size: 13px;
+  font-size: 12px;
   text-align: right;
   line-height: 1.4;
   pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  -webkit-box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
 }
-#hud-addr {
-  display: none !important;
+#hud-addr { display: none !important; }
+#hud-fw { color: #a9c3ff; font-weight: 600; letter-spacing: 0.035em; }
+
+#progressContainer[data-state="error"] #progressBar { background: #b94c68; }
+#progressContainer[data-state="done"] #progressBar { background: #268c70; }
+
+.luak1t-box {
+  background: rgba(14, 25, 53, 0.78);
+  border: 1px solid rgba(73, 103, 217, 0.30);
+  border-left: 3px solid #5477ff;
+  border-radius: 9px;
+  margin: 10px 0;
+  padding: 8px 12px 10px 12px;
+  -webkit-box-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
 }
-#hud-fw {
-  color: #58a6ff;
-  font-weight: 600;
-  letter-spacing: 0.3px;
+.luak1t-header { display: -webkit-box; display: -webkit-flex; display: flex; text-align: left; margin-bottom: 6px; user-select: none; }
+.luak1t-badge {
+  font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #eaf0ff;
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  background: rgba(69, 99, 232, 0.28);
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(155, 177, 255, 0.30);
+}
+.luak1t-content { width: 100%; }
+.luak1t-box .log-star, .luak1t-box .log-info, .luak1t-box .log-cyan, .luak1t-box .log-log { color: #dce5ff; }
+
+@media (max-width: 700px) {
+  #brandHeader { width: 300px; height: 112px; top: 12px; }
+  #brandHeader img { height: 62px; }
+  #brandCaption { font-size: 0.50rem; }
+  #brandPersian { font-size: 9px; margin-top: 4px; }
+  #logWrapper, #progressContainer { width: 92%; }
+  #logWrapper { height: 65%; font-size: 0.83rem; padding: 0.8rem; }
+  #progressContainer { margin-top: 0.9rem; height: 2.2rem; }
+  #progressLabel { font-size: 0.78rem; padding: 0 0.5rem; text-align: center; }
+  #footer { font-size: 0.56rem; }
+  #footer .businessInfo { font-size: 0.55rem; }
+  #footer .contactInfo { font-size: 0.58rem; }
+  #footer .sourceInfo { font-size: 0.48rem; }
+}
+
+@media (max-height: 760px) {
+  #brandHeader { top: 8px; height: 104px; width: 270px; }
+  #brandHeader img { height: 58px; }
+  #brandPersian { font-size: 9px; }
+  #logWrapper { height: 61%; font-size: 0.82rem; }
+  #progressContainer { margin-top: 0.85rem; height: 2.15rem; }
+  #footer { bottom: 6px; }
 }

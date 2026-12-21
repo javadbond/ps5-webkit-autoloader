@@ -14,6 +14,16 @@
   }
 
   var loader = element('main', 'loader', document.body);
+  var brand = element('header', 'brandHeader', loader);
+  var brandLogo = document.createElement('img');
+  brandLogo.src = './brand-lockup.svg';
+  brandLogo.alt = 'BuydoBit';
+  brandLogo.draggable = false;
+  brand.appendChild(brandLogo);
+  element('div', 'brandCaption', brand, 'REPAIR  •  SELL  •  SERVICES');
+  var brandPersian = element('div', 'brandPersian', brand, 'تعمیرات تخصصی کنسول  |  فروش لوازم جانبی و خدمات گیمینگ');
+  brandPersian.setAttribute('dir', 'rtl');
+  brandPersian.setAttribute('lang', 'fa');
   var wrapper = element('div', 'logWrapper', loader);
   wrapper.appendChild(output);
   var progress = element('div', 'progressContainer', loader);
@@ -24,15 +34,20 @@
   var label = element('div', 'progressLabel', progress);
   var config = window.WKAL_PAGE || {};
   if (config.version) {
-    document.title = 'WebKit Autoloader v' + config.version + ' by PLK' +
-      (config.buildTime ? ' (built ' + config.buildTime + ')' : '');
+    document.title = 'BuydoBit AutoLoader v' + config.version;
+  } else {
+    document.title = 'BuydoBit AutoLoader';
   }
   var footer = element('div', 'footer', document.body);
-  element('div', 'buildInfo', footer, 'WebKit Autoloader' +
-    (config.version ? ' v' + config.version : '') + ' by PLK' +
-    (config.buildTime ? ' (built ' + config.buildTime + ')' : ''));
-  var source = element('div', 'sourceInfo', footer, 'This project is free and open source: ');
-  var link = element('a', 'sourceLink', source, 'github.com/itsPLK/ps5-webkit-autoloader');
+  var businessInfo = element('div', 'businessInfo', footer, 'تعمیرات کنسول  •  فروش و خدمات گیمینگ');
+  businessInfo.setAttribute('dir', 'rtl');
+  businessInfo.setAttribute('lang', 'fa');
+  var contactInfo = element('div', 'contactInfo', footer, '031-32216300  •  www.BuydoBit.com');
+  contactInfo.setAttribute('dir', 'ltr');
+  element('div', 'buildInfo', footer, 'BUYDOBIT AUTOLOADER' +
+    (config.version ? '  •  v' + config.version : ''));
+  var source = element('div', 'sourceInfo', footer, 'Powered by an open-source PS5 WebKit project  ·  ');
+  var link = element('a', 'sourceLink', source, 'Project credits');
   link.href = 'https://github.com/itsPLK/ps5-webkit-autoloader';
 
   var percent = 0;
