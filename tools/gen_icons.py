@@ -40,7 +40,7 @@ BG_GRADIENT = """    <radialGradient id="wkalBg" cx="50%" cy="50%" r="75%">
 def build_wrapper_svg(master_src):
     """Master SVG re-wrapped with a dark background and ~10% padding."""
     defs = re.search(r"<defs>(.*?)</defs>", master_src, re.S)
-    art = re.search(r"</defs>(.*?)</svg>", master_src, re.S)
+    art = re.search(r"</defs>(.*)</svg>\s*$", master_src, re.S)
     if not defs or not art:
         sys.exit("Error: could not parse master icon.svg (defs/art not found).")
     return (
