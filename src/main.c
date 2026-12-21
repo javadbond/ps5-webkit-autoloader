@@ -89,8 +89,8 @@ int main(void) {
         sleep(1);
     }
 
-    installer_log("[WKALI] WebKit Autoloader Installer v%s by PLK (built %s) starting on port %d...\n",
-                   WKAL_FULL_VERSION, WKAL_BUILD_TIME, WKALI_PORT);
+    installer_log("[WKALI] BuydoBit AutoLoader Installer v%s starting on port %d...\n",
+                   WKAL_FULL_VERSION, WKALI_PORT);
 
     /* Initialize PS5 System Services */
     int err;
@@ -123,7 +123,7 @@ int main(void) {
 
     if (NULL == daemon) {
         installer_log("[WKALI] Failed to start HTTP daemon!\n");
-        installer_notify("WebKit Autoloader Installer: Error\nHTTP server failed to start");
+        installer_notify("BuydoBit AutoLoader: Error\nHTTP server failed to start");
         return 1;
     }
 
@@ -173,7 +173,7 @@ int main(void) {
     }
 
     if (atomic_load(&install_completed)) {
-        installer_notify("WebKit Autoloader v%s cached successfully!", WKAL_FULL_VERSION);
+        installer_notify("BuydoBit AutoLoader v%s cached successfully!", WKAL_FULL_VERSION);
     }
     installer_log_wakeup();
 
