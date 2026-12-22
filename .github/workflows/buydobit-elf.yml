@@ -1,0 +1,95 @@
+name: Build BuydoBit PS5 Installer ELF
+
+on:
+  workflow_dispatch:
+    inputs:
+      custom_version:
+        description: "Version suffix (letters, numbers, dot, underscore or hyphen only)"
+        required: true
+        default: "buydobit"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-elf:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TYPE: pre-release
+      CUSTOM_VERSION: ${{ inputs.custom_version }}
+
+    steps:
+      - name: Checkout source and submodules
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Validate version suffix and submodules
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$CUSTOM_VERSION" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "Invalid custom_version. Use only letters, numbers, dot, underscore or hyphen; no spaces." >&2
+            exit 1
+          fi
+          if git submodule status --recursive | grep -Eq '^[-+U]'; then
+            echo "One or more git submodules are not at the expected commit." >&2
+            git submodule status --recursive
+            exit 1
+          fi
+          test -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk
+          test -e third_party/ps5-elfldr/.git
+          test -e third_party/ps5-unified-autoloader/.git
+
+      - name: Compute build version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(BUILD_TYPE="$BUILD_TYPE" CUSTOM_VERSION="$CUSTOM_VERSION" python3 tools/gen_version.py --print)"
+          if [[ -z "$VERSION" ]]; then
+            echo "Could not compute build version." >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building BuydoBit installer v$VERSION"
+
+      - name: Build PS5 SDK Docker image
+        run: |
+          docker build \
+            -t ps5-webkit-autoloader-sdk \
+            -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk \
+            third_party/ps5-webkit-remote-loader
+
+      - name: Compile installer ELF
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -u "$(id -u):$(id -g)" \
+            -e BUILD_TYPE="$BUILD_TYPE" \
+            -e CUSTOM_VERSION="$CUSTOM_VERSION" \
+            -e BUILD_VERSION="${{ steps.version.outputs.version }}" \
+            -e GITHUB_TOKEN="$GITHUB_TOKEN" \
+            -v "$PWD:/src" -w /src \
+            ps5-webkit-autoloader-sdk make clean all
+
+          test -s installer.elf
+          ELF_NAME="BuydoBit-PS5-Installer-v${{ steps.version.outputs.version }}.elf"
+          mv installer.elf "$ELF_NAME"
+          sha256sum "$ELF_NAME" | tee "$ELF_NAME.sha256"
+          echo "ELF_NAME=$ELF_NAME" >> "$GITHUB_ENV"
+
+      - name: Upload ELF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BuydoBit-PS5-Installer-ELF
+          path: |
+            BuydoBit-PS5-Installer-*.elf
+            BuydoBit-PS5-Installer-*.elf.sha256
+          if-no-files-found: error
+          retention-days: 14
