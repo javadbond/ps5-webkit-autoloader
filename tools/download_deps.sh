@@ -30,6 +30,7 @@ import urllib.request
 repo, tag, dest = sys.argv[1], sys.argv[2], sys.argv[3]
 sidecar = dest + ".sha256"  # "<tag> <sha256>" cached after a successful verify
 
+
 def sha256_of(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -37,9 +38,10 @@ def sha256_of(path):
             h.update(chunk)
     return h.hexdigest()
 
+
 # Offline fast path: asset + sidecar from a previous successful run.
 if os.path.isfile(dest) and os.path.isfile(sidecar):
-    with open(sidecar) as f:
+    with open(sidecar, encoding="utf-8") as f:
         try:
             st_tag, st_hash = f.read().split()
         except ValueError:
@@ -49,55 +51,58 @@ if os.path.isfile(dest) and os.path.isfile(sidecar):
         sys.exit(0)
     print("Existing asset does not match the pinned release - re-checking...")
 
-def fetch(url, attempts=5):
-    """Fetch a URL, tolerating GitHub's flaky release CDN.
 
-    Two things break urllib against github.com release downloads:
-      - http.client adds `Accept-Encoding: identity` when unset, and the asset
-        CDN (release-assets.githubusercontent.com) deterministically drops those
-        connections. We send `gzip` and decompress by hand.
-      - The CDN also intermittently closes connections before responding, so we
-        retry with a short backoff.
+def fetch(url, attempts=5):
+    """Fetch a URL with authenticated GitHub API requests and CDN retries.
+
+    The GitHub token is sent only to api.github.com. Release asset downloads
+    continue to use the public browser_download_url and gzip handling.
     """
     import gzip
 
-    last = None
-    for i in range(attempts):
+    last_error = None
+    for attempt in range(attempts):
         headers = {
-    "User-Agent": "ps5-webkit-autoloader-build",
-    "Accept-Encoding": "gzip",
-}
+            "User-Agent": "ps5-webkit-autoloader-build",
+            "Accept-Encoding": "gzip",
+        }
 
-if url.startswith("https://api.github.com/"):
-    token = os.environ.get("GITHUB_TOKEN")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-        headers["Accept"] = "application/vnd.github+json"
+        if url.startswith("https://api.github.com/"):
+            token = os.environ.get("GITHUB_TOKEN", "").strip()
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+                headers["Accept"] = "application/vnd.github+json"
+                headers["X-GitHub-Api-Version"] = "2022-11-28"
 
-req = urllib.request.Request(url, headers=headers)
+        request = urllib.request.Request(url, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                data = resp.read()
-                if resp.headers.get("Content-Encoding", "").lower() == "gzip":
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = response.read()
+                if response.headers.get("Content-Encoding", "").lower() == "gzip":
                     data = gzip.decompress(data)
                 return data
         except Exception as exc:
-            last = exc
-            time.sleep(1 + i)
-    raise last
+            last_error = exc
+            if attempt + 1 < attempts:
+                time.sleep(1 + attempt)
+
+    raise last_error
+
 
 try:
-    release = json.loads(fetch(f"https://api.github.com/repos/{repo}/releases/tags/{tag}"))
+    release_url = f"https://api.github.com/repos/{repo}/releases/tags/{tag}"
+    release = json.loads(fetch(release_url))
 except Exception as exc:
-    print(f"Error: could not fetch release {tag} ({exc}).", file=sys.stderr)
+    print(f"Error: could not fetch release {tag} for {repo} ({exc}).", file=sys.stderr)
     sys.exit(1)
 
 ext = os.path.splitext(dest)[1]
 asset = None
-for a in release.get("assets", []):
-    if a.get("name", "").endswith(ext):
-        asset = a
+for release_asset in release.get("assets", []):
+    if release_asset.get("name", "").endswith(ext):
+        asset = release_asset
         break
+
 if asset is None:
     print(f"Error: release {tag} has no {ext} asset.", file=sys.stderr)
     sys.exit(1)
@@ -107,7 +112,7 @@ digest = digest.split(":", 1)[-1] if ":" in digest else digest
 
 # Already downloaded and matching the pinned release? Just cache the digest.
 if os.path.isfile(dest) and digest and sha256_of(dest) == digest:
-    with open(sidecar, "w") as f:
+    with open(sidecar, "w", encoding="utf-8") as f:
         f.write(f"{tag} {digest}\n")
     print(f"{os.path.basename(dest)} already present and verified ({tag}).")
     sys.exit(0)
@@ -117,11 +122,13 @@ print(f"Fetching release metadata for {repo}@{tag}...")
 print(f"Downloading {url} ...")
 os.makedirs(os.path.dirname(dest), exist_ok=True)
 tmp = dest + ".tmp"
+
 try:
     data = fetch(url)
 except Exception as exc:
     print(f"Error: download failed ({exc}).", file=sys.stderr)
     sys.exit(1)
+
 with open(tmp, "wb") as f:
     f.write(data)
 
@@ -134,7 +141,7 @@ if digest:
     print(f"sha256 verified: {actual}")
 
 os.replace(tmp, dest)
-with open(sidecar, "w") as f:
+with open(sidecar, "w", encoding="utf-8") as f:
     f.write(f"{tag} {digest}\n")
 print(f"{os.path.basename(dest)} ready ({tag}): {dest}")
 PY
