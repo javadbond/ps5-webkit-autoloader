@@ -5,18 +5,14 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Shared elfldr (same ELF across all exploit chains)
 ELFLDR_SUBMODULE="$ROOT/third_party/ps5-elfldr"
 ELFLDR_REPO="itsPLK/ps5-elfldr"
 ELFLDR_DEST="$ROOT/build/deps/elfldr.elf"
 
-# Bundled autoload payload
 PAYLOAD_SUBMODULE="$ROOT/third_party/ps5-unified-autoloader"
 PAYLOAD_REPO="itsPLK/ps5-unified-autoloader"
 PAYLOAD_DEST="$ROOT/build/deps/autoload.elf"
 
-# Fetch the pinned release, verify the payload, and download it if needed.
-# Exit codes: 0 = asset ready, 3 = already present and verified.
 download_release() {
     local repo="$1" tag="$2" dest="$3"
     python3 - "$repo" "$tag" "$dest" <<'PY'
@@ -26,9 +22,11 @@ import os
 import sys
 import time
 import urllib.request
+import gzip
 
 repo, tag, dest = sys.argv[1], sys.argv[2], sys.argv[3]
-sidecar = dest + ".sha256"  # "<tag> <sha256>" cached after a successful verify
+sidecar = dest + ".sha256"
+TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 
 def sha256_of(path):
     h = hashlib.sha256()
@@ -37,36 +35,30 @@ def sha256_of(path):
             h.update(chunk)
     return h.hexdigest()
 
-# Offline fast path: asset + sidecar from a previous successful run.
+# Reuse a previously downloaded asset only when both the tag and digest match.
 if os.path.isfile(dest) and os.path.isfile(sidecar):
-    with open(sidecar) as f:
-        try:
+    try:
+        with open(sidecar, encoding="utf-8") as f:
             st_tag, st_hash = f.read().split()
-        except ValueError:
-            st_tag, st_hash = "", ""
+    except (ValueError, OSError):
+        st_tag, st_hash = "", ""
     if st_tag == tag and sha256_of(dest) == st_hash:
         print(f"{os.path.basename(dest)} already present and verified ({tag}).")
         sys.exit(0)
     print("Existing asset does not match the pinned release - re-checking...")
 
 def fetch(url, attempts=5):
-    """Fetch a URL, tolerating GitHub's flaky release CDN.
-
-    Two things break urllib against github.com release downloads:
-      - http.client adds `Accept-Encoding: identity` when unset, and the asset
-        CDN (release-assets.githubusercontent.com) deterministically drops those
-        connections. We send `gzip` and decompress by hand.
-      - The CDN also intermittently closes connections before responding, so we
-        retry with a short backoff.
-    """
-    import gzip
-
+    """Fetch GitHub API metadata with auth; fetch release CDN assets anonymously."""
     last = None
     for i in range(attempts):
-        req = urllib.request.Request(url, headers={
+        headers = {
             "User-Agent": "ps5-webkit-autoloader-build",
             "Accept-Encoding": "gzip",
-        })
+        }
+        if url.startswith("https://api.github.com/") and TOKEN:
+            headers["Authorization"] = f"Bearer {TOKEN}"
+            headers["Accept"] = "application/vnd.github+json"
+        req = urllib.request.Request(url, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 data = resp.read()
@@ -75,7 +67,8 @@ def fetch(url, attempts=5):
                 return data
         except Exception as exc:
             last = exc
-            time.sleep(1 + i)
+            if i + 1 < attempts:
+                time.sleep(1 + i)
     raise last
 
 try:
@@ -85,21 +78,15 @@ except Exception as exc:
     sys.exit(1)
 
 ext = os.path.splitext(dest)[1]
-asset = None
-for a in release.get("assets", []):
-    if a.get("name", "").endswith(ext):
-        asset = a
-        break
+asset = next((a for a in release.get("assets", []) if a.get("name", "").endswith(ext)), None)
 if asset is None:
     print(f"Error: release {tag} has no {ext} asset.", file=sys.stderr)
     sys.exit(1)
 
 digest = asset.get("digest", "")
 digest = digest.split(":", 1)[-1] if ":" in digest else digest
-
-# Already downloaded and matching the pinned release? Just cache the digest.
 if os.path.isfile(dest) and digest and sha256_of(dest) == digest:
-    with open(sidecar, "w") as f:
+    with open(sidecar, "w", encoding="utf-8") as f:
         f.write(f"{tag} {digest}\n")
     print(f"{os.path.basename(dest)} already present and verified ({tag}).")
     sys.exit(0)
@@ -114,9 +101,9 @@ try:
 except Exception as exc:
     print(f"Error: download failed ({exc}).", file=sys.stderr)
     sys.exit(1)
+
 with open(tmp, "wb") as f:
     f.write(data)
-
 if digest:
     actual = hashlib.sha256(data).hexdigest()
     if actual != digest:
@@ -126,21 +113,20 @@ if digest:
     print(f"sha256 verified: {actual}")
 
 os.replace(tmp, dest)
-with open(sidecar, "w") as f:
+with open(sidecar, "w", encoding="utf-8") as f:
     f.write(f"{tag} {digest}\n")
 print(f"{os.path.basename(dest)} ready ({tag}): {dest}")
 PY
 }
 
 if [ ! -e "$ELFLDR_SUBMODULE/.git" ]; then
-    echo "Error: ps5-elfldr submodule is not initialised."
-    echo "Run: git submodule update --init"
+    echo "Error: ps5-elfldr submodule is not initialised." >&2
+    echo "Run: git submodule update --init" >&2
     exit 1
 fi
-
 if [ ! -e "$PAYLOAD_SUBMODULE/.git" ]; then
-    echo "Error: ps5-unified-autoloader submodule is not initialised."
-    echo "Run: git submodule update --init"
+    echo "Error: ps5-unified-autoloader submodule is not initialised." >&2
+    echo "Run: git submodule update --init" >&2
     exit 1
 fi
 
