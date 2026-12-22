@@ -18,6 +18,7 @@ jobs:
     env:
       BUILD_TYPE: dev
       CUSTOM_VERSION: ${{ inputs.custom_version }}
+
     steps:
       - name: Checkout source and submodules
         uses: actions/checkout@v4
@@ -28,25 +29,43 @@ jobs:
       - name: Verify required submodules
         shell: bash
         run: |
+          set -euo pipefail
           test -f third_party/ps5-webkit-remote-loader/installer/common/common.mk
           test -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk
           test -d third_party/ps5-elfldr
           test -d third_party/ps5-unified-autoloader
 
       - name: Build PS5 SDK Docker image
+        shell: bash
         run: |
+          set -euo pipefail
           docker build \
             -t ps5-webkit-autoloader-sdk \
             -f third_party/ps5-webkit-remote-loader/Dockerfile.sdk \
             third_party/ps5-webkit-remote-loader
 
       - name: Compile installer ELF
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           docker run --rm \
             -u "$(id -u):$(id -g)" \
             -e BUILD_TYPE="$BUILD_TYPE" \
             -e CUSTOM_VERSION="$CUSTOM_VERSION" \
-            -e GITHUB_TOKEN="${{ github.token }}" \
+            -e GITHUB_TOKEN="$GITHUB_TOKEN" \
             -v "$PWD:/src" -w /src \
             ps5-webkit-autoloader-sdk make clean all
+
           VERSION="$(CUSTOM_VERSION="$CUSTOM_VERSION" BUILD_TYPE="$BUILD_TYPE" python3 tools/gen_version.py --print)"
+          test -s installer.elf
+          mv installer.elf "BuydoBit-WebKit-AutoLoader-Installer_v${VERSION}.elf"
+
+      - name: Upload ELF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BuydoBit-PS5-Installer-ELF
+          path: BuydoBit-WebKit-AutoLoader-Installer_v*.elf
+          if-no-files-found: error
+          retention-days: 14
